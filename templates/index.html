@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AstroQ – AI-Powered Space Science Question Generator</title>
+  <meta name="description" content="Generate space science quiz questions with answers and explanations on any astronomy or space exploration topic.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='5' fill='%23FFB84D'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='6' fill='none' stroke='%23E8ECFF' stroke-width='2' transform='rotate(-25 16 16)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" data-go="home" aria-label="AstroQ home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="5" fill="var(--amber)"/>
+        <ellipse cx="16" cy="16" rx="13" ry="6" fill="none" stroke="var(--text)" stroke-width="1.8" transform="rotate(-25 16 16)"/>
+        <circle cx="26" cy="10" r="2" fill="var(--teal)"/>
+      </svg>
+      <span>AstroQ</span>
+    </a>
+    <button class="link-btn" type="button" data-go="generate">New quiz</button>
+  </header>
+
+  <main>
+    <!-- ============ HOME ============ -->
+    <section id="view-home" class="view">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="kicker">Space science question generator</p>
+          <h1>Quiz yourself on anything above the atmosphere.</h1>
+          <p class="lead">Pick a topic like Chandrayaan-3, black holes or satellite orbits. AstroQ writes questions with answers and short explanations, at the level you choose.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" type="button" data-go="generate">Start generating</button>
+          </div>
+          <ol class="steps">
+            <li><strong>Choose a topic</strong><span>From the list, or type your own.</span></li>
+            <li><strong>Set the level</strong><span>Beginner, Intermediate or Advanced.</span></li>
+            <li><strong>Test yourself</strong><span>Multiple choice and short answer, with explanations.</span></li>
+          </ol>
+        </div>
+
+        <svg class="orrery" viewBox="0 0 480 480" role="img" aria-label="Illustration of planets orbiting a star">
+          <defs>
+            <radialGradient id="sun" cx="40%" cy="38%" r="70%">
+              <stop offset="0" stop-color="#FFE3A8"/>
+              <stop offset="1" stop-color="#FFA726"/>
+            </radialGradient>
+          </defs>
+          <g fill="none" stroke="var(--line)" stroke-width="1.2">
+            <circle cx="240" cy="240" r="80"/>
+            <circle cx="240" cy="240" r="130" stroke-dasharray="3 7"/>
+            <circle cx="240" cy="240" r="180"/>
+            <circle cx="240" cy="240" r="226" stroke-dasharray="1 9"/>
+          </g>
+          <circle cx="240" cy="240" r="30" fill="url(#sun)"/>
+          <g class="spin s1"><circle cx="320" cy="240" r="7" fill="#9AA5D1"/></g>
+          <g class="spin s2"><circle cx="370" cy="240" r="11" fill="#5EEAD4"/></g>
+          <g class="spin s3">
+            <circle cx="420" cy="240" r="15" fill="#FF8FA3"/>
+            <ellipse cx="420" cy="240" rx="26" ry="6" fill="none" stroke="#FF8FA3" stroke-opacity=".6" stroke-width="1.5" transform="rotate(-20 420 240)"/>
+          </g>
+          <g class="spin s4"><rect x="462" y="236" width="8" height="8" rx="1" fill="#E8ECFF"/></g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ============ GENERATE ============ -->
+    <section id="view-generate" class="view" hidden>
+      <div class="panel">
+        <h2>Set up your quiz</h2>
+        <p class="muted">Choose what to study and how hard it should be.</p>
+
+        <form id="gen-form" novalidate>
+          <div class="field">
+            <label for="topic-select">Topic</label>
+            <select id="topic-select">
+              <option value="">Select a topic…</option>
+              <option>Solar System</option>
+              <option>Black Holes</option>
+              <option>Chandrayaan Missions</option>
+              <option>Mars Exploration</option>
+              <option>Satellites</option>
+              <option>Rockets and Propulsion</option>
+              <option>Astronomy</option>
+              <option>Space Technology</option>
+              <option value="__custom">Custom topic…</option>
+            </select>
+            <input id="topic-custom" type="text" maxlength="100" placeholder="e.g. James Webb Space Telescope" autocomplete="off" hidden aria-label="Custom topic">
+            <p class="field-error" id="topic-error" role="alert" hidden></p>
+          </div>
+
+          <fieldset class="field">
+            <legend>Difficulty</legend>
+            <div class="seg" role="radiogroup">
+              <label><input type="radio" name="difficulty" value="Beginner" checked><span>Beginner</span></label>
+              <label><input type="radio" name="difficulty" value="Intermediate"><span>Intermediate</span></label>
+              <label><input type="radio" name="difficulty" value="Advanced"><span>Advanced</span></label>
+            </div>
+            <p class="hint" id="difficulty-hint"></p>
+          </fieldset>
+
+          <div class="row">
+            <fieldset class="field">
+              <legend>Number of questions</legend>
+              <div class="seg">
+                <label><input type="radio" name="count" value="5" checked><span>5</span></label>
+                <label><input type="radio" name="count" value="10"><span>10</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field">
+              <legend>Question type</legend>
+              <div class="seg">
+                <label><input type="radio" name="qtype" value="mcq" checked><span>Multiple choice</span></label>
+                <label><input type="radio" name="qtype" value="short"><span>Short answer</span></label>
+                <label><input type="radio" name="qtype" value="mixed"><span>Mixed</span></label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Generate questions</button>
+            <button class="btn btn-ghost" type="button" id="reset-form">Reset</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <section id="view-results" class="view" hidden>
+      <div class="results-head">
+        <div>
+          <p class="kicker" id="res-meta"></p>
+          <h2 id="res-title">Your quiz</h2>
+        </div>
+        <div class="results-actions">
+          <button class="btn btn-secondary" type="button" id="regen">Regenerate</button>
+          <button class="btn btn-ghost" type="button" id="reset-results">Reset</button>
+        </div>
+      </div>
+
+      <div id="status" class="status" hidden aria-live="polite"></div>
+      <div id="cards" class="cards" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>AstroQ · built for space science learners</span>
+    <span>Questions are AI-generated. Check important facts against trusted sources like ISRO or NASA.</span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
